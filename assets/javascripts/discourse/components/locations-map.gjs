@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { isDestroying } from "@ember/destroyable";
 import { on } from "@ember/modifier";
 import { action, computed } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
@@ -9,6 +10,7 @@ import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { findOrResetCachedTopicList } from "discourse/lib/cached-topic-list";
+import loadScript from "discourse/lib/load-script";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
@@ -47,25 +49,30 @@ export default class LocationMapComponent extends Component {
   runSetup = true;
 
   @action
-  setup() {
-    this.getLocationData().then(() => {
-      if (!Object.keys(this.mapObjs).length) {
-        this.mapObjs = this.initializeMap();
-      } else {
-        if (this.markers) {
-          this.markers.clearLayers();
-          this.markers = null;
-        }
-      }
-      this.onMapLoad();
-      this.locations = [];
-      this.gatherLocations();
+  async setup() {
+    await Promise.all([
+      this.getLocationData(),
+      loadScript("/plugins/discourse-locations/leaflet/leaflet.js").then(() =>
+        loadScript(
+          "/plugins/discourse-locations/leaflet/leaflet.markercluster.js"
+        )
+      ),
+    ]);
 
-      this.setupLocationMap();
+    if (isDestroying(this)) {
+      return;
+    }
 
-      // TODO handle sidebar
-      // triggered in sidebar-container component in layouts plugin
-    });
+    if (!this.mapObjs.map) {
+      this.mapObjs = this.initializeMap();
+    } else if (this.markers) {
+      this.markers.clearLayers();
+      this.markers = null;
+    }
+    this.onMapLoad();
+    this.locations = [];
+    this.gatherLocations();
+    this.setupLocationMap();
   }
 
   get isTopicListType() {
@@ -110,6 +117,10 @@ export default class LocationMapComponent extends Component {
   }
 
   refreshFilteredLocations() {
+    if (!this.mapObjs.map) {
+      return;
+    }
+
     if (this.markers) {
       this.markers.clearLayers();
       this.markers = null;
@@ -654,12 +665,14 @@ export default class LocationMapComponent extends Component {
         <button
           class="widget-button btn btn-map map-expand"
           type="button"
+          disabled={{unless this.mapObjs.map true}}
           {{on "click" this.toggleExpand}}
         >{{dIcon this.mapToggle}}</button>
       {{/if}}
       <button
         class="widget-button btn btn-map map-attribution"
         type="button"
+        disabled={{unless this.mapObjs.map true}}
         {{on "click" this.toggleAttribution}}
       >{{dIcon "info"}}</button>
       {{#if this.showEditButton}}

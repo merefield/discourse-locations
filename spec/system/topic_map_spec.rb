@@ -108,6 +108,13 @@ RSpec.describe "Topic map" do
     sign_in(admin)
   end
 
+  it "leaves Leaflet unloaded on the latest topic list" do
+    visit("/latest")
+
+    expect(page).to have_css(".topic-list-item")
+    expect(page.evaluate_script("typeof window.L")).to eq("undefined")
+  end
+
   it "shows markers for the selected category only" do
     announcements_category.update!(default_view: "map")
     topic_map_page.visit_category(announcements_category)

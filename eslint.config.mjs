@@ -3,6 +3,6 @@ import DiscourseRecommended from "@discourse/lint-configs/eslint";
 export default [
   ...DiscourseRecommended,
   {
-    ignores: ["assets/lib/"],
+    ignores: ["assets/lib/", "public/leaflet/*.js"],
   },
 ];
