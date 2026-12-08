@@ -104,6 +104,11 @@
   position: relative;
   border: 1px solid var(--primary-low);
 
+  &.has-load-error > .map-search,
+  &.has-load-error > .btn-map {
+    display: none;
+  }
+
   &.has-alternative-surface > .leaflet-container,
   &.has-alternative-surface > .btn-map {
     display: none;

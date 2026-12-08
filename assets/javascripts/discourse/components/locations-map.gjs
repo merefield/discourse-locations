@@ -670,6 +670,7 @@ export default class LocationMapComponent extends Component {
       {{didUpdate this.setup this.usersMapRequestParams}}
       id="locations-map"
       class="locations-map
+        {{if this.loadFailed 'has-load-error'}}
         {{if this.expanded 'expanded'}}
         {{if this.hasAlternativeUsersMapSurface 'has-alternative-surface'}}"
     >
