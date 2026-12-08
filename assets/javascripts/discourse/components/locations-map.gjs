@@ -11,6 +11,7 @@ import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { findOrResetCachedTopicList } from "discourse/lib/cached-topic-list";
 import loadScript from "discourse/lib/load-script";
+import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import {
@@ -25,6 +26,7 @@ import {
 } from "../lib/users-map-extension";
 
 export default class LocationMapComponent extends Component {
+  @service a11y;
   @service siteSettings;
   @service store;
   @service session;
@@ -45,19 +47,29 @@ export default class LocationMapComponent extends Component {
   @tracked markers = null;
   @tracked searchFilter = "";
   @tracked searchFilterType = "name";
+  @tracked loadFailed = false;
   showExpand = !this.args.disableExpand;
   runSetup = true;
 
   @action
   async setup() {
-    await Promise.all([
-      this.getLocationData(),
-      loadScript("/plugins/discourse-locations/leaflet/leaflet.js").then(() =>
-        loadScript(
-          "/plugins/discourse-locations/leaflet/leaflet.markercluster.js"
-        )
-      ),
-    ]);
+    this.loadFailed = false;
+    try {
+      await Promise.all([
+        this.getLocationData(),
+        loadScript("/plugins/discourse-locations/leaflet/leaflet.js").then(() =>
+          loadScript(
+            "/plugins/discourse-locations/leaflet/leaflet.markercluster.js"
+          )
+        ),
+      ]);
+    } catch {
+      if (!isDestroying(this)) {
+        this.loadFailed = true;
+        this.a11y.announce(i18n("map.load_error"), "assertive");
+      }
+      return;
+    }
 
     if (isDestroying(this)) {
       return;
@@ -661,6 +673,16 @@ export default class LocationMapComponent extends Component {
         {{if this.expanded 'expanded'}}
         {{if this.hasAlternativeUsersMapSurface 'has-alternative-surface'}}"
     >
+      {{#if this.loadFailed}}
+        <div class="locations-map__error alert alert-error">
+          <span>{{i18n "map.load_error"}}</span>
+          <DButton
+            class="locations-map__retry btn-default"
+            @action={{this.setup}}
+            @label="map.retry"
+          />
+        </div>
+      {{/if}}
       {{#if this.showExpand}}
         <button
           class="widget-button btn btn-map map-expand"
