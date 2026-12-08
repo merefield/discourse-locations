@@ -22,6 +22,21 @@ module PageObjects
           page.has_css?(".locations-map .leaflet-container", wait: 10)
       end
 
+      def has_load_error?
+        page.has_css?(
+          ".locations-map__error",
+          text: I18n.t("js.map.load_error")
+        )
+      end
+
+      def has_no_load_error?
+        page.has_no_css?(".locations-map__error")
+      end
+
+      def retry_loading
+        page.find(".locations-map__retry").click
+      end
+
       def has_marker_count?(count)
         page.has_css?(".leaflet-marker-icon", count: count, wait: 10)
       end

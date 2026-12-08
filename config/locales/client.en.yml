@@ -64,6 +64,8 @@ en:
         label: "Map"
         help: "Mark topics with locations in this category on a map."
     map:
+      load_error: "The map could not be loaded. Please try again."
+      retry: "Retry"
       search_placeholder: "Search"
       search:
         name: "Name"
