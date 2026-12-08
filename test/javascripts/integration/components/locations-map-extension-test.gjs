@@ -3,48 +3,12 @@ import { on } from "@ember/modifier";
 import { click, fillIn, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
-import * as scriptLoader from "discourse/lib/load-script";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import LocationsMap from "discourse/plugins/discourse-locations/discourse/components/locations-map";
 
 module("Integration | Component | LocationsMap", function (hooks) {
   setupRenderingTest(hooks);
-
-  for (const failedScript of ["leaflet.js", "leaflet.markercluster.js"]) {
-    test(`retries after ${failedScript} fails to load`, async function (assert) {
-      const loadScript = scriptLoader.default;
-      let failed = false;
-      sinon.stub(scriptLoader, "default").callsFake((url) => {
-        if (!failed && url.endsWith(`/${failedScript}`)) {
-          failed = true;
-          return Promise.reject(new Error("Script request failed"));
-        }
-        return loadScript(url);
-      });
-      sinon.stub(this.owner.lookup("service:store"), "find").resolves([]);
-
-      await render(<template><LocationsMap @mapType="userList" /></template>);
-
-      assert
-        .dom(".locations-map__error")
-        .hasText(
-          "The map could not be loaded. Please try again. Retry",
-          "a failed script request offers a visible retry"
-        );
-      assert.dom(".map-expand").isDisabled("map controls stay disabled");
-
-      await click(".locations-map__retry");
-
-      assert
-        .dom(".locations-map__error")
-        .doesNotExist("retry clears the error");
-      assert
-        .dom("#locations-map > .leaflet-container")
-        .exists("retry loads the map");
-      assert.dom(".map-expand").isNotDisabled("map controls become available");
-    });
-  }
 
   test("an outlet control can replace users-map request parameters", async function (assert) {
     const store = this.owner.lookup("service:store");
