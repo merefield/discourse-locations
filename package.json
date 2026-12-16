@@ -16,6 +16,11 @@
     "prettier": "3.8.1",
     "stylelint": "17.5.0"
   },
+  "pnpm": {
+    "overrides": {
+      "minimatch@10": "11.0.13"
+    }
+  },
   "scripts": {
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\"",
     "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\"",

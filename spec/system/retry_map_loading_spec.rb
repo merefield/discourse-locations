@@ -30,8 +30,8 @@ RSpec.describe "Retry map loading" do
 
   %w[leaflet.js leaflet.markercluster.js].each do |script_name|
     it "lets the user retry when #{script_name} cannot be loaded" do
-      page.driver.with_playwright_page do |pw_page|
-        pw_page.route(
+      page.driver.with_browser_page do |browser_page|
+        browser_page.route(
           "**/plugins/discourse-locations/leaflet/#{script_name}",
           ->(route, _request) { route.fulfill(status: 503, body: "") },
           times: 1
