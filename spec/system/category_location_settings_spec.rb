@@ -7,43 +7,35 @@ RSpec.describe "Category location settings" do
   fab!(:category, :category_with_definition)
 
   let(:category_page) { PageObjects::Pages::Category.new }
-
-  def toggle_location_setting(label)
-    find(".form-kit__field", text: label).find(".form-kit__control-checkbox-checkmark").click
-  end
-
-  def expect_location_custom_fields(enabled)
-    category.reload
-
-    expect(category.custom_fields["location_enabled"]).to eq(enabled)
-    expect(category.custom_fields["location_topic_status"]).to eq(enabled)
-    expect(category.custom_fields["location_map_filter_closed"]).to eq(enabled)
-  end
+  let(:form) { PageObjects::Components::FormKit.new(".form-kit") }
+  let(:changes_banner) { PageObjects::Components::DFloatingControlBar.new }
 
   before do
     SiteSetting.location_enabled = true
-    SiteSetting.enable_simplified_category_creation = true
 
     sign_in(admin)
   end
 
-  it "saves location custom fields from the simplified category settings form" do
+  it "lets an admin enable and disable the category's location settings" do
+    settings = %w[
+      custom_fields.location_enabled
+      custom_fields.location_topic_status
+      custom_fields.location_map_filter_closed
+    ]
     category_page.visit_settings(category)
 
-    toggle_location_setting(I18n.t("js.category.location_enabled"))
-    toggle_location_setting(I18n.t("js.category.location_topic_status"))
-    toggle_location_setting(I18n.t("js.category.location_map_filter_closed"))
-    category_page.save_settings
+    settings.each { |name| form.field(name).check }
+    changes_banner.click_save
+    expect(changes_banner).to be_hidden
 
-    expect_location_custom_fields(true)
+    page.refresh
+    settings.each { |name| expect(form.field(name)).to be_checked }
 
-    category_page.visit_settings(category)
+    settings.each { |name| form.field(name).uncheck }
+    changes_banner.click_save
+    expect(changes_banner).to be_hidden
 
-    toggle_location_setting(I18n.t("js.category.location_enabled"))
-    toggle_location_setting(I18n.t("js.category.location_topic_status"))
-    toggle_location_setting(I18n.t("js.category.location_map_filter_closed"))
-    category_page.save_settings
-
-    expect_location_custom_fields(false)
+    page.refresh
+    settings.each { |name| expect(form.field(name)).to be_unchecked }
   end
 end

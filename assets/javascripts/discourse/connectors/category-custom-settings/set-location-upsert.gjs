@@ -4,10 +4,6 @@ import { i18n } from "discourse-i18n";
 import { CATEGORY_LOCATION_SETTINGS } from "discourse/plugins/discourse-locations/discourse/lib/category-location-settings";
 
 export default class SetLocationUpsert extends Component {
-  static shouldRender(args, context) {
-    return context.siteSettings.enable_simplified_category_creation;
-  }
-
   customFieldEnabled = (name) => {
     const fieldName = name.split(".").pop();
     const value =
