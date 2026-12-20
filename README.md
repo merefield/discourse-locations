@@ -1,3 +1,6 @@
+> [!NOTE]
+> Only invited collaborators can now open pull requests. To request a new feature, please [open a GitHub issue](https://github.com/merefield/discourse-locations/issues/new).
+
 # Discourse Locations
 
 Discourse Locations adds structured and geocoded locations to topics and users, with map-based discovery throughout Discourse.
