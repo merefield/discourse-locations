@@ -1,5 +1,5 @@
 /* eslint-disable ember/no-observers */
-import { next, scheduleOnce } from "@ember/runloop";
+import { next } from "@ember/runloop";
 import { observes } from "@ember-decorators/object";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import Composer from "discourse/models/composer";
@@ -100,58 +100,6 @@ export default {
       api.addModelMethod("composer", "_maybeSetupDefaultLocation", function () {
         this.maybeSetupDefaultLocation();
       });
-
-      api.modifyClass(
-        "component:composer-body",
-        (Superclass) =>
-          class extends Superclass {
-            pluginId = "locations-plugin";
-
-            @observes("composer.location")
-            resizeWhenLocationAdded() {
-              this._triggerComposerResized();
-            }
-
-            @observes("composer.showLocationControls", "composer.composeState")
-            applyLocationInlineClass() {
-              const applyClasses = () => {
-                const showLocationControls = this.get(
-                  "composer.showLocationControls"
-                );
-                const containerElement = document.querySelector(
-                  ".composer-fields .title-and-category"
-                );
-
-                if (containerElement) {
-                  // Toggle the "show-location-controls" class based on `showLocationControls`
-                  if (showLocationControls) {
-                    containerElement.classList.add("show-location-controls");
-                  } else {
-                    containerElement.classList.remove("show-location-controls");
-                  }
-
-                  if (showLocationControls) {
-                    const anchorElement = this.site.mobileView
-                      ? containerElement.querySelector(".title-input")
-                      : containerElement;
-
-                    // Move ".composer-controls-location" element to `anchorElement`
-                    const locationControl = document.querySelector(
-                      ".composer-controls-location"
-                    );
-                    if (locationControl && anchorElement) {
-                      anchorElement.appendChild(locationControl);
-                    }
-                  }
-
-                  this._triggerComposerResized();
-                }
-              };
-
-              scheduleOnce("afterRender", this, applyClasses);
-            }
-          }
-      );
 
       const subtypeShowLocation = ["event", "question", "general"];
       api.addModelGetter("topic", "showLocationControls", function () {
